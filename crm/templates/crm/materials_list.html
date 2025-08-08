@@ -1,0 +1,16 @@
+<h3 class="text-primary">Course Materials</h3>
+
+{% regroup materials by subject as subject_groups %}
+{% for group in subject_groups %}
+    <h5 class="mt-4">{{ group.grouper }}</h5>
+    {% for material in group.list %}
+        <div class="border p-2 mb-2 rounded">
+            <strong>{{ material.title }}</strong> <small class="text-muted">({{ material.download_count }} downloads)</small><br>
+            <a href="{% url 'download-material' material.id %}" class="btn btn-sm btn-success mt-1">Download</a>
+            {% if user == material.uploaded_by %}
+                <a href="{% url 'edit-material' material.id %}" class="btn btn-sm btn-warning mt-1">Edit</a>
+                <a href="{% url 'delete-material' material.id %}" class="btn btn-sm btn-danger mt-1">Delete</a>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endfor %}

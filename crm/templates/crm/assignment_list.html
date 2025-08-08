@@ -1,0 +1,87 @@
+{% extends 'crm/base.html' %}
+{% load assignment_tags %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="bi bi-journal-text"></i> Assignments
+                </h4>
+                {% if user.profile.role == 'staff' %}
+                
+                <div class="mt-2">
+                    <a href="{% url 'create-assignment' %}" class="btn btn-light btn-sm">
+                        <i class="bi bi-plus-circle"></i> New Assignment
+                    </a>
+                </div>
+                {% endif %}
+                
+            </div>
+        </div>
+        
+        <div class="card-body">
+            {% if assignments %}
+            <div class="list-group">
+                {% for assignment in assignments %}
+                <div class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h5>{{ assignment.title }}</h5>
+                            <p class="mb-2">{{ assignment.description }}</p>
+                            <small class="text-muted">
+                                <i class="bi bi-calendar"></i> Due: {{ assignment.due_date|date:"F j, Y, g:i a" }}
+                            </small>
+                            {% if assignment.file %}
+                            <div class="mt-2">
+                                <a href="{{ assignment.file.url }}" class="btn btn-sm btn-outline-primary" download>
+                                    <i class="bi bi-download"></i> Download Assignment
+                                </a>
+
+                            </div>
+                            {% endif %}
+                            
+                            {% if user.profile.role == 'staff' %}
+                                <a href="{% url 'view-submissions' assignment.id %}" class="btn btn-sm btn-outline-info mt-2">
+                                    <i class="bi bi-folder-symlink"></i> View Submissions
+                                </a>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="ms-3 text-end">
+                            {% if request.user.is_staff %}
+                                <span class="badge bg-info">
+                                    {{ assignment.assignmentsubmission_set.count }} submissions
+                                </span>
+                            {% else %}
+                                {% with submission=assignment.assignmentsubmission_set.all|filter_student:request.user|first %}
+                                    {% if submission %}
+                                        <span class="badge bg-success">Submitted</span>
+                                        {% if submission.grade %}
+                                            <div class="mt-1">
+                                                <span class="badge bg-primary">Grade: {{ submission.grade }}</span>
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <a href="{% url 'submit-assignment' assignment.id %}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-upload"></i> Submit
+                                        </a>
+                                        
+                                    {% endif %}
+                                {% endwith %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No assignments available.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

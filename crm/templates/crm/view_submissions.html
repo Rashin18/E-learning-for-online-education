@@ -1,0 +1,28 @@
+{% extends 'crm/base.html' %}
+{% block title %}Submissions for {{ assignment.title }}{% endblock %}
+{% block content %}
+<h3>Submissions for: {{ assignment.title }}</h3>
+<table class="table table-bordered mt-3">
+    <thead>
+        <tr>
+            <th>Student</th>
+            <th>Submitted At</th>
+            <th>Download</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for submission in submissions %}
+        <tr>
+            <td>{{ submission.student.username }}</td>
+            <td>{{ submission.submitted_at|date:"M d, Y H:i" }}</td>
+            <td><a href="{{ submission.submission_file.url }}" class="btn btn-sm btn-primary" download>Download</a></td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3" class="text-center">No submissions yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{% url 'assignment-list' %}" class="btn btn-secondary mt-3">Back to Assignments</a>
+{% endblock %}

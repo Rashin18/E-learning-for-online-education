@@ -1,0 +1,24 @@
+{% extends 'crm/base.html' %}
+{% block title %}Download Center{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4 text-primary"><i class="bi bi-download me-2"></i>Download Center</h2>
+    
+    {% if materials %}
+        <div class="list-group">
+            {% for material in materials %}
+                <a href="{{ material.file.url }}" class="list-group-item list-group-item-action" download>
+                    <h5 class="mb-1">{{ material.title }}</h5>
+                    <small class="text-muted">{{ material.uploaded_at|date:"d M Y H:i" }} by {{ material.uploaded_by.username }}</small>
+                    {% if material.description %}
+                        <p class="mb-0">{{ material.description }}</p>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">No materials uploaded yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends 'crm/base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+
+<style>
+    body {
+        background-color: #f8f9fa; /* Light gray background */
+    }
+    .card {
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    .video-card {
+        transition: transform 0.2s;
+    }
+    .video-card:hover {
+        transform: translateY(-2px);
+    }
+    .doubt-item {
+        border-left: 4px solid #0d6efd;
+    }
+    .answered {
+        border-left-color: #198754;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="row">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <!-- Videos Section -->
+            <div class="card mb-4" id="videos-section">
+                <div class="card-body">
+                    <h4 class="card-title mb-4 text-primary">
+                        <i class="bi bi-play-circle me-2"></i>Tutorial Videos
+                    </h4>
+                    
+                    <!-- Staff Filter -->
+                    <form method="get" class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="staff" class="form-label">Filter by Instructor:</label>
+                            <select name="staff" id="staff" class="form-select">
+                                <option value="">All Instructors</option>
+                                {% for staff in staff_list %}
+                                    <option value="{{ staff.id }}" {% if staff.id|stringformat:"s" == selected_staff_id %}selected{% endif %}>
+                                        {{ staff.username }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-end">
+                            <button type="submit" class="btn btn-outline-primary">
+                                <i class="bi bi-funnel me-2"></i>Filter Videos
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Videos Grid -->
+                    {% if videos %}
+                    <div class="row row-cols-1 row-cols-md-2 g-4">
+                        {% for video in videos %}
+                            <div class="col">
+                                <div class="card h-100 video-card">
+                                    <div class="ratio ratio-16x9 bg-light">
+                                        <video class="w-100" controls>
+                                            <source src="{{ video.file.url }}" type="video/mp4">
+                                        </video>
+                                    </div>
+                                    <div class="card-body">
+                                        <h5 class="card-title">{{ video.title }}</h5>
+                                        <p class="card-text text-muted small mb-2">
+                                            <i class="bi bi-person me-1"></i> {{ video.uploaded_by.username }}
+                                        </p>
+                                        <a href="{% url 'watch-video' video.id %}" class="btn btn-sm btn-outline-primary w-100">
+                                            <i class="bi bi-play-fill me-1"></i> Watch Now
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                        <div class="alert alert-info">No videos available at the moment.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Doubts Section -->
+            <div class="card" id="doubt-section">
+                <div class="card-body">
+                    <h4 class="card-title mb-4 text-primary">
+                        <i class="bi bi-question-circle me-2"></i>Ask a Doubt
+                    </h4>
+                    
+                    <!-- Doubt Form -->
+                    <form method="POST" class="mb-5">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="id_question" class="form-label">Your Question</label>
+                            <textarea name="question" class="form-control" id="id_question" rows="3" placeholder="Type your doubt here..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send me-2"></i>Submit Doubt
+                        </button>
+                    </form>
+
+                    <!-- Previous Doubts -->
+                    <h5 class="mb-3 text-primary">
+                        <i class="bi bi-clock-history me-2"></i>Your Previous Doubts
+                    </h5>
+                    
+                    {% if doubts %}
+                        <div class="list-group">
+                            {% for doubt in doubts %}
+                                <div class="list-group-item mb-2 doubt-item {% if doubt.reply %}answered{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <strong>{{ doubt.submitted_at|date:"d M Y H:i" }}</strong>
+                                        <span class="badge {% if doubt.reply %}bg-success{% else %}bg-secondary{% endif %}">
+                                            {% if doubt.reply %}Answered{% else %}Pending{% endif %}
+                                        </span>
+                                    </div>
+                                    <p class="mb-2">{{ doubt.question }}</p>
+                                    {% if doubt.reply %}
+                                        <div class="bg-light p-3 rounded mt-2">
+                                            <strong class="text-success">Instructor's Reply:</strong>
+                                            <p class="mb-0">{{ doubt.reply }}</p>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">You haven't submitted any doubts yet.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title text-primary">
+                        <i class="bi bi-journal-bookmark me-2"></i>Quick Links
+                    </h5>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'assignment-list' %}" class="btn btn-outline-primary">
+                            <i class="bi bi-journal-text"></i> View Assignments
+                        </a>
+                        
+                        <a href="{% url 'materials-list' %}" class="btn btn-outline-primary ">
+                            <i class="bi bi-download me-2"></i>Download Materials
+                        </a>
+
+                        <a href="#videos-section" class="btn btn-outline-primary ">
+                            <i class="bi bi-play-btn me-2"></i>All Videos
+                        </a>
+                        <a href="#doubt-section" class="btn btn-outline-primary ">
+                            <i class="bi bi-question-square me-2"></i>Your Doubts
+                        </a>
+                        <a href="{% url 'submit-feedback' %}" class="btn btn-outline-primary ">
+                            <i class="bi bi-chat-left-text me-2"></i>Give Feedback
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            
+        </div>
+    </div>
+</div>
+
+{% endblock %}

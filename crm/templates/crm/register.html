@@ -1,0 +1,18 @@
+<html>
+
+    
+
+    {% extends 'crm/base.html' %}
+    {% block title %}Register{% endblock %}
+    {% block content %}
+    <h2 class="text-center mb-4 text-white">Register</h2>
+    <form method="POST" nctype="multipart/form-data" class="card p-4 shadow-sm mx-auto" style="max-width: 500px;">
+        {% csrf_token %}
+        {{ registerform.as_p }}
+        <button type="submit" class="btn btn-primary w-100">Register</button>
+    </form>
+    <p class="text-center mt-3 text-white">Already have an account? <a href="{% url 'my-login' %}">Login here</a></p>
+    {% endblock %}
+
+
+</html>

@@ -1,0 +1,55 @@
+{% extends 'crm/base.html' %}
+{% block title %}View Doubts{% endblock %}
+{% block content %}
+
+<div class="container">
+    <h2 class="mb-4 text-center text-white">All Student Doubts</h2>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            {% for doubt in doubts %}
+                <div class="card mb-4 shadow">
+                    <div class="card-body">
+
+                        <p>
+                            <strong>{{ doubt.student.username }}</strong>
+                            <span class="text-muted float-end">{{ doubt.submitted_at|date:"d M Y H:i" }}</span>
+                        </p>
+
+                        <p><strong>Question:</strong> {{ doubt.question }}</p>
+
+                        {% if doubt.reply %}
+                            <hr>
+                            <p class="text-success"><strong>Reply:</strong> {{ doubt.reply }}</p>
+                            <p class="text-muted">Replied at: {{ doubt.replied_at|date:"d M Y H:i" }}</p>
+                        {% else %}
+                            <form method="POST">
+                                {% csrf_token %}
+                                {{ doubt.reply_form.as_p }}
+                                <input type="hidden" name="doubt_id" value="{{ doubt.id }}">
+                                <button type="submit" class="btn btn-success btn-sm">Send Reply</button>
+                            </form>
+                        {% endif %}
+
+                    </div>
+                </div>
+            {% empty %}
+                <div class="card text-center">
+                    <div class="card-body">
+                        <p class="text-muted">No doubts submitted yet.</p>
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+
+
+
+

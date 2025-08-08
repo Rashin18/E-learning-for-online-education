@@ -1,0 +1,108 @@
+{% extends 'crm/base.html' %}
+{% block title %}Manage Students{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-white">Manage Students</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    
+    
+    <form method="get" class="row mb-4">
+        <div class="col-md-4">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search by username or email" class="form-control">
+        </div>
+        <div class="col-md-4">
+            <select name="sort" class="form-select">
+                <option value="username" {% if sort == 'username' %}selected{% endif %}>Username A–Z</option>
+                <option value="username_desc" {% if sort == 'username_desc' %}selected{% endif %}>Username Z–A</option>
+                <option value="status_active" {% if sort == 'status_active' %}selected{% endif %}>Active First</option>
+                <option value="status_blocked" {% if sort == 'status_blocked' %}selected{% endif %}>Blocked First</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <button type="submit" class="btn btn-primary w-100">Search & Sort</button>
+        </div>
+    </form>
+
+    
+    
+    <form method="post" class="mb-4">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-3">
+                <input type="text" name="username" placeholder="Username" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+                <input type="password" name="password" placeholder="Password" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+                <input type="email" name="email" placeholder="Email (optional)" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" name="create_student" class="btn btn-success w-100">➕ Add Student</button>
+            </div>
+        </div>
+    </form>
+
+    <table class="table table-bordered table-hover bg-white">
+        <thead class="table-dark">
+            <tr>
+                <th>Profile</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+                <tr>
+                    <td>
+                        {% if student.profile.profile_pic %}
+                            <img src="{{ student.profile.profile_pic.url }}" class="rounded-circle" width="40" height="40">
+                        {% else %}
+                           <img src="https://www.gravatar.com/avatar/?d=mp&s=40" class="rounded-circle">
+
+                        {% endif %}
+                    </td>
+                    <td>{{ student.username }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>
+                        {% if student.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-danger">Blocked</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="user_id" value="{{ student.id }}">
+                            {% if student.is_active %}
+                                <button type="submit" name="block_student" class="btn btn-warning btn-sm">Block</button>
+                            {% else %}
+                                <button type="submit" name="activate_student" class="btn btn-success btn-sm">Activate</button>
+                            {% endif %}
+                        </form>
+                        <form method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="user_id" value="{{ student.id }}">
+                            <button type="submit" name="delete_student" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">No students found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{% url 'staff-dashboard' %}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+</div>
+
+{% endblock %}

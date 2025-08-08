@@ -1,0 +1,25 @@
+{% extends 'crm/base.html' %}
+{% block title %}All Feedbacks{% endblock %}
+{% block content %}
+
+<div class="container">
+    <h2 class="mb-4 text-center text-white">Student Feedbacks</h2>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            {% for fb in feedbacks %}
+                <div class="card mb-3 shadow">
+                    <div class="card-body">
+                        <p><strong>{{ fb.student.username }}</strong> 
+                        <span class="text-muted float-end">{{ fb.submitted_at|date:"d M Y H:i" }}</span></p>
+                        <p>{{ fb.message }}</p>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="alert alert-info text-center">No feedback submitted yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

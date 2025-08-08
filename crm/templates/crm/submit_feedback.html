@@ -1,0 +1,28 @@
+{% extends 'crm/base.html' %}
+{% block title %}Submit Feedback{% endblock %}
+{% block content %}
+
+<div class="container">
+    <h2 class="mb-4 text-white">Submit Feedback</h2>
+
+    <form method="POST" class="text-white">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+
+    <hr class="my-4">
+    <h4 class="text-white">Your Previous Feedback</h4>
+
+    <ul class="list-group mt-3">
+        {% for fb in feedbacks %}
+            <li class="list-group-item">
+                <strong>{{ fb.submitted_at|date:"d M Y H:i" }}</strong>: {{ fb.message }}
+            </li>
+        {% empty %}
+            <li class="list-group-item">You haven't submitted any feedback yet.</li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% endblock %}

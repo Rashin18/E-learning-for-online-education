@@ -1,0 +1,15 @@
+<!-- videos/watch.html -->
+{% extends "crm/base.html" %}
+{% block title %}Watch Video{% endblock %}
+
+{% block content %}
+<div class="container">
+<h2 class="text-white">{{ video.title }}</h2>
+
+<video width="720" height="400" controls>
+    <source src="{{ video.file.url }}" type="video/mp4">
+</video>
+
+<p class="text-white">If you watched the video, it is already recorded.</p>
+</div>
+{% endblock %}

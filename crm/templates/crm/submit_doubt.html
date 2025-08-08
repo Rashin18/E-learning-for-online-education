@@ -1,0 +1,33 @@
+{% extends 'crm/base.html' %}
+{% block title %}Submit Doubt{% endblock %}
+{% block content %}
+<h2 class="mb-4">Ask a Doubt</h2>
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Submit</button>
+</form>
+<hr>
+<h3>Your Previous Doubts</h3>
+<ul class="list-group mt-3">
+    {% for doubt in doubts %}
+    <li class="list-group-item">
+        <strong>{{ doubt.submitted_at|date:"d M Y H:i" }}</strong>: {{ doubt.question }}
+    </li>
+    {% empty %}
+        <li class="list-group-item">You have not asked any doubts yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+   
